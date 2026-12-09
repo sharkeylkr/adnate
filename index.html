@@ -20,7 +20,8 @@
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; display: block; transition: transform 1.6s cubic-bezier(.4, 0, .2, 1); }
   body.talking #title { visibility: hidden; }
   /* the end of the epilogue: the picture goes, and only the title is left */
-  body.ended canvas { opacity: 0; transition: opacity 4.5s ease-in; }
+  body.ended canvas { opacity: 0; transition: opacity 3s ease-in; }
+  body.ended #card.out { transition: opacity 3s ease-in; }
   body.begin canvas { transition: opacity 4s ease-out; }
   body.ended #hud, body.ended #ride, body.ended #tip, body.ended #how, body.ended #friend { display: none; }
   body.talking canvas { transform: translateY(calc(8vh - var(--panel))); } /* the picture slides up to make room for the words beneath it */
