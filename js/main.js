@@ -38,7 +38,7 @@ function start(name) {
   auto = 0; autoPause = 0; pausedAt = null;
   cat = null; prints = []; nextCat = q.has('cat') ? 0 : 65 + Math.random() * 40;
   // a new story opens on a long golden hour (0.72); later sessions open at dusk
-  st = { dark: 0.4, t: q.has('time') ? (TIMES[q.get('time')] ?? +q.get('time')) : met <= 1 && AT !== 2 ? 0.72 : 0.735, time: 0, wx: weather, frozen: q.has('time') };
+  st = { dark: 0.4, L: 0, sleep: 0, t: q.has('time') ? (TIMES[q.get('time')] ?? +q.get('time')) : met <= 1 && AT !== 2 ? 0.72 : 0.735, time: 0, wx: weather, frozen: q.has('time') };
   parts = []; flies = Array.from({ length: 16 }, (_, i) => ({ x: i * 37, y: 120 + (i * 53) % 50, p: i * 1.7 }));
   camX = player.x - W * 0.4;
   st.dark = DARK[world.biomeAt(player.x)] ?? 0.5;
@@ -720,7 +720,8 @@ function frame(now) {
   // only if the device is really struggling (under about 20 frames a second for ten seconds or more)
   // are the costliest effects dropped; they are not brought back mid-walk
   if (raw < 0.25 && st.time > 15 && quality < 2) { slow = raw > 0.05 ? slow + 1 : Math.max(0, slow - 3); if (slow > 200) { quality++; slow = 0; } }
-  update(dt); render();
+  // one bad frame must never stop the game: whatever goes wrong, the next frame is still asked for
+  try { update(dt); render(); } catch (e) { console.error(e); }
   requestAnimationFrame(frame);
 }
 resize(); start(); st.L = 0; st.sleep = 0;

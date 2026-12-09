@@ -193,7 +193,7 @@ export class Sound {
   wake() { if (this.wasOn && this.ctx && this.master) { this.on = true; this.master.gain.setTargetAtTime(0.9, this.ctx.currentTime, 1.2); } this.wasOn = false; }
   update(dt, p) {
     if (!this.on) return;
-    const t = this.ctx.currentTime, set = (n, v, k = 0.4) => n.gain.setTargetAtTime(v, t, k);
+    const t = this.ctx.currentTime, set = (n, v, k = 0.4) => n.gain.setTargetAtTime(Number.isFinite(v) ? v : 0, t, k);
     const muf = p.inside ? 0.5 : 1;
     this.music(dt, p.music);
     set(this.hiss.g, p.rain * 0.057 * muf); set(this.rainLow.g, p.rain * 0.107 + (p.inside ? p.rain * 0.067 : 0));
