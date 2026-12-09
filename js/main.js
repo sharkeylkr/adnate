@@ -74,7 +74,9 @@ function tap(side) {
   lastTap = { t: now, side };
 }
 function begin() { started = true; }
-canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (talk) return advanceTalk(); const side = e.clientX < innerWidth / 2 ? -1 : 1; held.set(e.pointerId, side); tap(side); begin(); });
+// during a conversation a touch says the walker's line; once her last line is up, a touch walks on again
+const leaving = () => talk && talk.phase === 'end' && talk.view == null;
+canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (talk && !leaving()) return advanceTalk(); const side = e.clientX < innerWidth / 2 ? -1 : 1; held.set(e.pointerId, side); tap(side); begin(); });
 const up = (e) => held.delete(e.pointerId);
 addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => { held.clear(); keys.clear(); });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -92,7 +94,7 @@ function board() {
 }
 // ---- talking with Halie. The walker's line waits to be said; hers is typed out in reply.
 // met: 0-4 is the next meeting, 5 means the conversation is over and she will be seen once more, 6 means she is gone
-let talk = null, gift = null, walkOn = null, met = 0;
+let talk = null, gift = null, walkOn = null, met = 0, tapped = false;
 // Test options. ?at=N (or ?first for N=1): open at meeting N, straight away, and nothing is remembered or
 // forgotten. ?tail: the conversation opens on its last exchange.
 const AT = q.has('first') ? 1 : Math.max(0, Math.min(MEETINGS + 1, +q.get('at') || 0));
@@ -186,6 +188,7 @@ function advanceTalk() {
   const t = talk; if (!t) return;
   if (t.view != null) return forth(); // while reading back, a tap steps forward again and never speaks
   if (t.phase !== 'ask' || t.clock < 2.4) return;
+  tapped = true; if ($('talk').classList.contains('hint')) { $('talk').classList.remove('hint'); $('tip').classList.remove('show'); }
   $('mine').classList.remove('ask'); $('hers').classList.add('out'); swaps.hers++;
   t.i++; t.phase = 'said'; t.clock = 0;
 }
@@ -226,7 +229,7 @@ function endTalk(done) {
   }
   // so nobody thinks one meeting was the whole of it: a line once they are walking again
   if (done) walkOn = { msg: met >= MEETINGS ? 'Walk on. \u2192' : "Walk on. You'll see her again. \u2192", w: 0 };
-  talk = null; $('talk').classList.remove('show', 'done'); $('back').classList.remove('on'); $('fwd').classList.remove('on'); document.body.classList.remove('talking');
+  talk = null; $('talk').classList.remove('show', 'done', 'hint'); $('back').classList.remove('on'); $('fwd').classList.remove('on'); document.body.classList.remove('talking');
 }
 function updateTalk(dt) {
   const t = talk; if (!t) return;
@@ -236,15 +239,19 @@ function updateTalk(dt) {
   $('fwd').classList.toggle('on', t.view != null);
   if (t.view != null) return; // reading back: the conversation waits
   t.clock += dt;
+  // nothing else says how to speak, so the first line of the first meeting gets a hint if it is left waiting
+  if (t.phase === 'ask' && !tapped && met === 0 && !t.told && t.clock > 6) { t.told = 1; $('talk').classList.add('hint'); tip('tap your line to say it', 10); }
   if (t.phase === 'open') { if (t.clock > 2.9) { t.phase = 'ask'; t.clock = 0; put('mine', t.lines[t.i][1], 'ask'); } } // the panel rises, then a breath before any words
   else if (t.phase === 'said') { if (t.clock > 1.7) { t.phase = 'answer'; t.clock = 0; put('hers', t.lines[t.i][1]); $('mine').classList.add('dim'); t.read = 2.6 + t.lines[t.i][1].length * 0.055; } }
   else if (t.phase === 'answer') {
     if (t.clock >= t.read) { t.i++; t.clock = 0; if (t.i < t.lines.length) { t.phase = 'ask'; put('mine', t.lines[t.i][1], 'ask'); } else { t.phase = 'end'; } }
   } else if (t.phase === 'end') { // her last line stays until the walker moves on
-    $('talk').classList.add('done'); if (!t.hinted && t.clock > 9) { t.hinted = 1; tip('touch either side to walk on \u2192', 12); }
+    $('talk').classList.add('done'); if (!t.hinted && t.clock > 4) { t.hinted = 1; tip('touch either side to walk on \u2192', 14); }
   }
 }
 $('talk').addEventListener('click', () => advanceTalk()); // tap anywhere in the lower third
+// the dialogue panel is where thumbs rest, so after her last line a touch there walks on too
+$('talk').addEventListener('pointerdown', (e) => { if (!leaving() || e.target.closest('#back, #fwd')) return; const side = e.clientX < innerWidth / 2 ? -1 : 1; held.set(e.pointerId, side); tap(side); begin(); });
 $('back').addEventListener('click', (e) => { e.stopPropagation(); back(); });
 $('fwd').addEventListener('click', (e) => { e.stopPropagation(); forth(); });
 let restTip = 0;

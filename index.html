@@ -74,7 +74,7 @@
   #measure { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; }
   @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
   @media (prefers-reduced-motion: reduce) { #mine.ask::before { animation: none; } canvas, #talk { transition: none; } }
-  #talk.show ~ #ride, #talk.show:not(.done) ~ #tip, #talk.show ~ #hud { opacity: 0 !important; pointer-events: none; }
+  #talk.show ~ #ride, #talk.show:not(.done):not(.hint) ~ #tip, #talk.show ~ #hud { opacity: 0 !important; pointer-events: none; }
   #hud { transition: opacity .8s; }
   /* the opening: how to walk, then the title like the start of a film, then who you are walking toward */
   #title { position: fixed; left: 0; right: 0; top: 20%; text-align: center; pointer-events: none; text-shadow: 0 0 14px rgba(4, 6, 20, .85), 0 0 3px rgba(4, 6, 20, .7); }
