@@ -105,7 +105,7 @@ const GIFT = MEETINGS, GAVE = MEETINGS + 1, KEPT = MEETINGS + 2, STORE = 'adnate
 // she cannot stop and the street becomes copies of itself (3); the title comes up over what is left (4); black (5);
 // and it all begins again. ?epilogue (=2, =3, =end) jumps to a stage.
 const EPQ = q.has('epilogue') ? q.get('epilogue') || '1' : null;
-const EP = { lay: 81, setup: 120, one: 40, three: 55, title: 10, black: 22 }; // black: a few seconds to fade, then a long dark pause before it begins again
+const EP = { lay: 81, setup: 120, one: 40, three: 28, title: 10, black: 11 }; // black: a few seconds to fade, then a long dark pause before it begins again
 const ep = { t: 0, stage: 0, s: 0, u: 0, saved: 0, laid: null, rush: 0 };
 let seen = []; // the places walked through this time, oldest first
 try {
@@ -441,7 +441,7 @@ function updateEpilogue(dt) {
   if (closing()) { if (weather.kind !== 'clear') weather.set('clear'); weather.timer = 999; }
   // the pace begins to climb in the last ten seconds of her stage, and goes on climbing into the open place
   if ((g === 1 && ep.s >= EP.one - 10) || g === 2 || g === 3) ep.rush += dt;
-  player.speed = 27 * (1 + 3.2 * clamp(ep.rush / 70) ** 1.6);
+  player.speed = 27 * (1 + 3.2 * clamp(ep.rush / 42) ** 1.6);
 }
 // It begins again: a new world, the story from its first meeting, the walker with their scarf.
 function restart() {
