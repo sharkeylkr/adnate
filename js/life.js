@@ -10,7 +10,7 @@ const ON_FOOT = { city: 1, high: 1, suburb: 0.7, coast: 0.8, bridge: 0.4, works:
 function seeded(n) { let s = n >>> 0 || 1; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
 
 export class Life {
-  constructor() { this.walkers = []; this.next = 60 + Math.random() * 40; this.rest = null; this.spot = null; this.lift = 0; this.mist = 0; this.events = []; this.fired = []; this.greets = 0; this.lastGreet = -999; this.now = 0; this.halie = null; this.nextHalie = 79; this.retry = 0; this.tries = 0; this.scarf = false; this.shift = 0; }
+  constructor() { this.walkers = []; this.next = 60 + Math.random() * 40; this.rest = null; this.spot = null; this.lift = 0; this.mist = 0; this.events = []; this.fired = []; this.greets = 0; this.lastGreet = -999; this.now = 0; this.halie = null; this.nextHalie = 50; this.retry = 0; this.tries = 0; this.scarf = false; this.shift = 0; }
   // A hello from a stranger is rare: once or twice in a story, and only in its second half.
   tryGreet(wants) {
     if (!(wants || this.overdue) || !this.half) return false;

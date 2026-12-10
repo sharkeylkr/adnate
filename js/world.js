@@ -153,11 +153,12 @@ export class World {
   }
   // The epilogue's two places: a stretch of city (for the windows), then an open place (for the last walk).
   // Laid ahead of the walker and out of sight, or, for the test option, right where the world begins.
-  callEpilogue(x, open, here) {
+  callEpilogue(x, open, here, at) {
     if (this.force) return null;
     this.over = this.over || new Map(); this.edges = this.edges || new Map();
     let k = this.segIndex(x), s;
     if (here) s = this.edge(k);
+    else if (at != null) { s = Math.round(at); k = this.segIndex(s) + 1; this.edges.set(k, s); } // begin exactly here (a point out of sight): what lies beyond it becomes the city
     else { k++; if (this.edge(k) < x + 750) k++; s = Math.min(this.edge(k), Math.round(Math.max(x + 850, this.edge(k - 1) + 600))); this.edges.set(k, s); }
     const end = Math.round((here ? x : s) + 1150); // just long enough for the windows to fill before the open place
     this.edges.set(k + 1, end); this.edges.set(k + 2, Math.max(this.edge(k + 2), end + 1200));

@@ -44,7 +44,7 @@ function start(name) {
   st.dark = DARK[world.biomeAt(player.x)] ?? 0.5;
   if (met === MEETINGS - 1) world.callSalt(player.x, 1500);
   skyFrom = player.x; if (met === 1) world.callOpen(player.x);
-  ep.stage = 0; ep.s = 0; ep.u = 0; ep.laid = null; ep.rush = 0; st.force = 0;
+  ep.stage = 0; ep.s = 0; ep.u = 0; ep.laid = null; ep.rush = 0; ep.pre = 0; ep.checked = 0; st.force = 0;
   if (EPQ && met >= GAVE) { // the test option: the world opens in the city (or, for the later stages, at its far end)
     ep.laid = world.callEpilogue(player.x, pickOpen(), true);
     if (ep.laid && (EPQ === '3' || EPQ === 'end')) { player.x = ep.laid.x1 - 80; camX = player.x - W * 0.4; }
@@ -105,8 +105,8 @@ const GIFT = MEETINGS, GAVE = MEETINGS + 1, KEPT = MEETINGS + 2, STORE = 'adnate
 // she cannot stop and the street becomes copies of itself (3); the title comes up over what is left (4); black (5);
 // and it all begins again. ?epilogue (=2, =3, =end) jumps to a stage.
 const EPQ = q.has('epilogue') ? q.get('epilogue') || '1' : null;
-const EP = { lay: 81, setup: 120, one: 40, three: 40, title: 10, black: 11 }; // black: a few seconds to fade, then a long dark pause before it begins again
-const ep = { t: 0, stage: 0, s: 0, u: 0, saved: 0, laid: null, rush: 0 };
+const EP = { lay: 0, setup: 20, one: 40, three: 40, title: 10, black: 11 }; // black: a few seconds to fade, then a long dark pause before it begins again
+const ep = { t: 0, stage: 0, s: 0, u: 0, saved: 0, laid: null, rush: 0, pre: 0, checked: 0 };
 let seen = []; // the places walked through this time, oldest first
 try {
   if (q.has('reset')) { localStorage.removeItem(STORE); localStorage.removeItem('adnate-halie'); }
@@ -215,11 +215,11 @@ function endTalk(done) {
   if (!talk) return;
   if (done) {
     met = met + 1; keep();
-    if (life.halie) life.halie.met = 1; life.nextHalie = 60; life.tries = 0; // a short walk before the next: the conversations themselves take their time
+    if (life.halie) life.halie.met = 1; life.nextHalie = 2; life.tries = 0; // she is ahead again almost at once: the walks between are short
     if (met === 1 && weather.kind !== 'clear') { weather.set('clear'); weather.timer = 300; } // the sky clears for the sunset meeting
     if (met === 1) { world.callOpen(player.x); skyFrom = player.x; } // and it happens somewhere the sky can be seen
     // the last meeting is out on the salt: it is laid ahead after the third, far enough to leave room for the fourth
-    if (met === MEETINGS - 2) world.callSalt(player.x, 4700);
+    if (met === MEETINGS - 2) world.callSalt(player.x, 1500);
     else if (met === MEETINGS - 1) {
       const g = world.called != null ? world.seg(world.called) : null;
       if (!g || player.x > g.x1 - 500) world.callSalt(player.x, 1650); // none laid yet, or already all but past it
@@ -397,7 +397,7 @@ function update(dt) {
 function hushed(p) { if (ep.stage >= 1) p.music = null; const q2 = ep.stage >= 2 ? 1 : ep.stage === 1 ? clamp((ep.s - (EP.one - 10)) / 10) : 0; if (q2 <= 0) return p; const k = 1 - q2; for (const n of ['rain', 'wind', 'bar', 'fire', 'chime', 'birds', 'crickets', 'engine']) if (typeof p[n] === 'number') p[n] *= k; p.hum = Math.max(p.hum || 0, 0.5 * q2); return p; }
 // after the scarf the street slowly empties of people and animals: fewer and fewer over the two and a half
 // minutes before the epilogue, and then none
-const thin = () => (met >= GAVE && !gift ? clamp(ep.t / EP.setup) : 0);
+const thin = () => (met >= GAVE ? 1 : met === GIFT ? clamp(ep.pre / EP.setup) : 0);
 // from the moment she is in every window, the walker can no longer stop or turn back
 // (it takes hold about fifteen seconds before the last window fills)
 // once the windows are filling fast, the sky begins to clear and settle
@@ -418,11 +418,16 @@ function enterStage(n) {
   if (n === 5) { document.body.classList.add('ended'); const c = $('card'); c.classList.remove('on'); c.classList.add('out'); } // and then black
 }
 function updateEpilogue(dt) {
-  if (met < GAVE || gift || talk) return;
-  // the places walked through, for choosing somewhere new at the end
+  // the places walked through, from the start of the story, for choosing somewhere new at the end
   const here = world.biomeAt(player.x);
-  if (!ep.stage && seen[seen.length - 1] !== here) { seen = seen.filter((b) => b !== here); seen.push(here); if (!EPQ && !AT) try { localStorage.setItem('adnate-seen', seen.join(',')); } catch (e) { /* no storage */ } }
+  if (!ep.stage && !ep.laid && seen[seen.length - 1] !== here) { seen = seen.filter((b) => b !== here); seen.push(here); if (!EPQ && !AT) try { localStorage.setItem('adnate-seen', seen.join(',')); } catch (e) { /* no storage */ } }
+  // on the way to the scarf the street empties; and when she is there waiting, the city for the ending is laid
+  // just past her and out of sight, so that it begins as soon as the scarf is answered
+  if (met === GIFT && !talk) { ep.pre += dt; const h = life.halie; if (!ep.laid && !EPQ && h && h.gift && !h.met) ep.laid = world.callEpilogue(player.x, pickOpen(), false, Math.max(h.x + 260, camX + W + 90)); }
+  if (met < GAVE || gift || talk) return;
   if (transit.locked) return;
+  // answered somewhere other than at the city's edge (she was passed and met again later): lay it afresh, ahead
+  if (!ep.checked) { ep.checked = 1; if (ep.laid && !ep.stage && player.x > ep.laid.x0 + 100) ep.laid = null; }
   ep.t += dt; ep.s += dt;
   if (!EPQ && ep.t - ep.saved > 10) { ep.saved = ep.t; try { localStorage.setItem('adnate-after', String(Math.round(ep.t))); } catch (e) { /* no storage */ } }
   const n = ep.stage, L = ep.laid;
