@@ -87,6 +87,10 @@
   #card h1 { font: inherit; font-size: clamp(26px, 9vh, 40px); font-weight: normal; margin: 0 0 0 1.1em; letter-spacing: 1.1em; filter: blur(3px); transition: letter-spacing 13s cubic-bezier(.2, .6, .2, 1), filter 6s ease-out; }
   #card.on h1 { letter-spacing: .62em; filter: blur(0); margin-left: .62em; }
   #card.out { transition: opacity 4.5s ease-in; }
+  /* what it is, under the title at the opening only; at the very end the word stands alone */
+  #card .sub { margin: 0; font-size: 12px; letter-spacing: .22em; opacity: .85; line-height: 2; }
+  #card h1 + .sub { margin-top: 1.4vh; }
+  .after #card .sub { display: none; }
   #friend { transition: opacity 3.5s; font-family: "VT323", ui-monospace, Menlo, monospace; font-size: clamp(18px, 5.4vh, 25px); letter-spacing: .04em; color: #f1ece0; padding: 12px 0; }
   #friend.on { opacity: .95; }
   @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
@@ -100,7 +104,7 @@
 <canvas id="c" width="320" height="180"></canvas>
 <div id="title">
   <p id="how" class="on">hold the right side of the screen to walk <span>&rarr;</span></p>
-  <div id="card"><h1>adnate</h1></div>
+  <div id="card"><h1>adnate</h1><p class="sub">a 10 minute walk</p><p class="sub">about ai by ai</p></div>
   <p id="friend">You're meeting someone. <span>&rarr;</span></p>
 </div>
 <div id="turn">turn your phone sideways</div>

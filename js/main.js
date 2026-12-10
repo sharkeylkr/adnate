@@ -427,7 +427,7 @@ function updateEpilogue(dt) {
   if (met < GAVE || gift || talk) return;
   if (transit.locked) return;
   // answered somewhere other than at the city's edge (she was passed and met again later): lay it afresh, ahead
-  if (!ep.checked) { ep.checked = 1; if (ep.laid && !ep.stage && player.x > ep.laid.x0 + 100) ep.laid = null; }
+  if (!ep.checked) { ep.checked = 1; if (!EPQ && ep.laid && !ep.stage && player.x > ep.laid.x0 + 100) ep.laid = null; }
   ep.t += dt; ep.s += dt;
   if (!EPQ && ep.t - ep.saved > 10) { ep.saved = ep.t; try { localStorage.setItem('adnate-after', String(Math.round(ep.t))); } catch (e) { /* no storage */ } }
   const n = ep.stage, L = ep.laid;
